@@ -24,15 +24,21 @@ Validar guardrail y publicar un review (o `--dry-run` para previsualizar):
 PYTHONPATH=src python3 -m pr_reviewer.cli publish owner/repo 12 --review-json /tmp/review.json --dry-run
 ```
 
-Instalación editable opcional para usar `pr-review` en `$PATH`:
+Instalación editable para usar `pr-review` en `$PATH` (`~/.local/bin`):
 ```bash
-pip install --no-build-isolation --no-deps -e .
+pip install --user --no-build-isolation --no-deps -e .
 ```
 
-## Uso como Skill global en Antigravity
-Enlazar el skill en `~/.gemini/config/skills/pr-reviewer`:
-```bash
-ln -s /home/jerbilx/Proyectos-IA-V3/PR-Reviewer-Agent/skill/pr-reviewer ~/.gemini/config/skills/pr-reviewer
+## Registro Declarativo como Skill Global en Antigravity
+Registrar el directorio `skill/` en `~/.gemini/config/skills.json` (gestionado por [`JerbilX/Dotfiles-v3`](https://github.com/JerbilX/Dotfiles-v3)):
+```json
+{
+  "entries": [
+    {
+      "path": "~/Proyectos-IA-V3/PR-Reviewer-Agent/skill"
+    }
+  ]
+}
 ```
 
 ## Tests
