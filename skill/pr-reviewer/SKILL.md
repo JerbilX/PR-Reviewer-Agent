@@ -35,7 +35,7 @@ Aplicar íntegramente la rúbrica en [`../../prompts/staff_reviewer.md`](../../p
 - Cumplimiento 100% de Criterios de Aceptación de las Issues vinculadas.
 - Bugs lógicos, casos borde, condiciones de carrera y código muerto.
 - YAGNI, modularidad, DRY y respeto por ADRs vigentes (`docs/adr/`), `.agents/rules/` y `CONTRIBUTING.md`.
-- Coherencia de documentación/README si hubo cambios visibles.
+- Coherencia y veracidad de documentación (`README*.md`, `docs/`, `readme.txt`) frente al código real — cero features fantasma ni ocultas.
 - Cobertura de tests y resultado de checks/linters.
 
 ### Paso 4: Validar Guardrail y Publicar Review

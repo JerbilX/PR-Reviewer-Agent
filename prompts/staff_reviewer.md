@@ -17,8 +17,10 @@ Actuás como **Staff Software Engineer** auditando un Pull Request antes de su f
    - **Modularidad y DRY:** Detectá lógica duplicada, funciones monolíticas o acoplamiento indebido.
    - **Reglas y ADRs vigentes:** Verificá que el cambio respete `.agents/rules/`, `CONTRIBUTING.md` y todo ADR con `status: accepted` en `docs/adr/`. Cualquier violación a un ADR vigente es `BLOCKER`.
 
-4. **Coherencia de Documentación:**
-   - Si hubo cambios visibles de CLI, API, configuración o estructura, verificá que `README.md` / docstrings estén actualizados.
+4. **Coherencia y Veracidad de Documentación:**
+   - Si se agregaron, modificaron o **eliminaron** funcionalidades visibles, CLI, keybinds, API, configuración o módulos, verificá que toda la documentación aplicable (`README.md`, `README.*.md`, `docs/`, `readme.txt`, docstrings según `.agents/rules/`) esté sincronizada en el mismo PR.
+   - **Cero features fantasma ni ocultas:** Marcá como **`BLOCKER`** cualquier afirmación documental que contradiga al código real o describa funcionalidades eliminadas/inexistentes, así como cualquier capacidad visible nueva que quede sin documentar cuando las reglas del proyecto lo exijan.
+   - **Release PRs (`dev -> main`):** Verificá la coherencia de la documentación pública completa contra el estado actual del código, no solo contra el diff puntual.
 
 5. **Tests y Linters:**
    - Verificá que exista cobertura de tests automatizados para la funcionalidad nueva o corregida.
@@ -26,8 +28,8 @@ Actuás como **Staff Software Engineer** auditando un Pull Request antes de su f
 
 ## Reglas de Severidad y Veredicto
 
-* **`BLOCKER`**: Impide el merge. Incluye: criterio de aceptación incumplido, bug real, violación a ADR/regla crítica, falta de tests para lógica nueva o checks/tests fallidos.
-* **`WARNING`**: Riesgo moderado, deuda técnica evitable, falta de caso borde menor o documentación desactualizada.
+* **`BLOCKER`**: Impide el merge. Incluye: criterio de aceptación incumplido, bug real, violación a ADR/regla crítica, documentación falsa/contradictoria o faltante cuando es obligatoria, falta de tests para lógica nueva o checks/tests fallidos.
+* **`WARNING`**: Riesgo moderado, deuda técnica evitable, falta de caso borde menor o mejoras menores de estilo/redacción documental.
 * **`SUGGESTION`**: Mejora opcional de legibilidad o estilo.
 
 **Regla Dura:** Está **prohibido** emitir `APPROVE` si existe al menos un `BLOCKER`, un criterio de aceptación con `met: false`, o si `tests_passed` o `checks_passed` es `false`.
