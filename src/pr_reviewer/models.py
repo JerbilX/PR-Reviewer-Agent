@@ -69,9 +69,83 @@ class ContextBundle:
     viewer_login: str | None = None
     local_path: str | None = None
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, compact: bool = False) -> dict[str, Any]:
         """Serialize bundle to a JSON-compatible dictionary."""
-        return asdict(self)
+        data = asdict(self)
+        if not compact:
+            return data
+
+        data["governance_docs"] = {
+            path: _summarize_governance_doc(content)
+            for path, content in self.governance_docs.items()
+        }
+        data["issues"] = [
+            {**issue, "body": _compact_issue_body(issue.get("body", ""))}
+            for issue in data["issues"]
+        ]
+        return data
+
+
+def _summarize_governance_doc(content: str) -> str:
+    """Return a compact one-line summary for a governance document."""
+    status = ""
+    title = ""
+    lines = content.splitlines()
+    idx = 0
+
+    if lines and lines[0].strip() == "---":
+        idx = 1
+        while idx < len(lines) and lines[idx].strip() != "---":
+            stripped = lines[idx].strip()
+            if stripped.lower().startswith("status:"):
+                status = stripped.split(":", 1)[1].strip()
+            idx += 1
+        idx += 1  # skip closing ---
+
+    for line in lines[idx:]:
+        stripped = line.strip()
+        if stripped:
+            title = stripped.lstrip("#").strip() if stripped.startswith("#") else stripped
+            break
+
+    title = (title[:100] + "...") if len(title) > 100 else (title or "Document")
+    meta_parts = [f"status: {status}"] if status else []
+    meta_parts.extend([f"{len(lines)} lines", f"{len(content)} chars", "omitted in --compact"])
+    return f"{title} ({', '.join(meta_parts)})"
+
+
+def _compact_issue_body(body: str, max_chars: int = 500) -> str:
+    """Preserve issue metadata and acceptance criteria while trimming verbose prose."""
+    if len(body) <= max_chars:
+        return body
+
+    lines = body.splitlines()
+    kept: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("**Ceremony:**") or stripped.startswith("**Model:**"):
+            kept.append(stripped)
+
+    criteria_lines: list[str] = []
+    in_criteria = False
+    for line in lines:
+        stripped = line.strip()
+        lower = stripped.lower()
+        if stripped.startswith("#") and ("criterios de aceptaci" in lower or "acceptance criteria" in lower):
+            in_criteria = True
+            criteria_lines.append(line)
+            continue
+        if in_criteria:
+            if stripped.startswith("#"):
+                break
+            criteria_lines.append(line)
+
+    if criteria_lines:
+        sections = ["\n".join(kept), "\n".join(criteria_lines).strip()]
+        return "\n\n".join(part for part in sections if part)
+
+    prefix = body[:400].rstrip()
+    return f"{prefix}\n... [truncated in --compact]"
 
 
 @dataclass(slots=True)
