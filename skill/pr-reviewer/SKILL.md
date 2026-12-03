@@ -28,7 +28,7 @@ Agregar `--compact` cuando no necesites cuerpos completos de `docs/adr/` o regla
 
 ### Paso 2: Verificar Tests y Linters
 1. Revisar `checks` en el JSON recolectado (`checks_passed = false` si algún check tiene `bucket` en `fail` o `cancel`).
-2. Si el repo está en local en la rama del PR, ejecutar su suite de tests y linters (`pytest`, `unittest`, `ruff`, etc.) para confirmar `tests_passed`.
+2. Si el repo está en local en la rama del PR, ejecutar su entrypoint de verificación en orden de prioridad (`./scripts/check.sh` → `make check` → `./build.sh check` → runners/linters nativos como `pytest`, `unittest`, `ruff`, etc.) para confirmar `tests_passed` con salida real observada.
 
 ### Paso 3: Auditar con Rúbrica Staff Engineer
 Aplicar íntegramente la rúbrica, reglas de severidad y esquema JSON de salida definidos en [`../../prompts/staff_reviewer.md`](../../prompts/staff_reviewer.md) (única fuente de verdad).
