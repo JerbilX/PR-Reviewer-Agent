@@ -23,6 +23,11 @@ def _build_parser() -> argparse.ArgumentParser:
     gather_p.add_argument("repo_or_path", help="GitHub owner/repo slug or local repository path.")
     gather_p.add_argument("pr_number", type=int, help="Pull Request number.")
     gather_p.add_argument("--out", help="Optional output file path (defaults to stdout).")
+    gather_p.add_argument(
+        "--compact",
+        action="store_true",
+        help="Summarize governance_docs and trim verbose issue prose to reduce token payload.",
+    )
 
     pub_p = subparsers.add_parser("publish", help="Validate verdict guardrail and publish PR review.")
     pub_p.add_argument("repo_or_path", help="GitHub owner/repo slug or local repository path.")
@@ -47,7 +52,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "gather":
             bundle = collect_pr_context(args.repo_or_path, args.pr_number)
-            payload = json.dumps(bundle.to_dict(), indent=2, ensure_ascii=False)
+            payload = json.dumps(
+                bundle.to_dict(compact=args.compact),
+                indent=None if args.compact else 2,
+                ensure_ascii=False,
+            )
             if args.out:
                 Path(args.out).write_text(payload + "\n", encoding="utf-8")
             else:

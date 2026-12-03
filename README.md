@@ -14,9 +14,9 @@ Agente revisor técnico automatizado de Pull Requests en GitHub con criterio de 
 
 ## Uso rápido (CLI)
 
-Recolectar contexto de un PR:
+Recolectar contexto de un PR (usar `--compact` para resumir `governance_docs` y reducir tokens):
 ```bash
-PYTHONPATH=src python3 -m pr_reviewer.cli gather owner/repo 12 --out /tmp/context.json
+PYTHONPATH=src python3 -m pr_reviewer.cli gather owner/repo 12 --out /tmp/context.json --compact
 ```
 
 Validar guardrail y publicar un review (o `--dry-run` para previsualizar):

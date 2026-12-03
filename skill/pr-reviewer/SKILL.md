@@ -24,19 +24,14 @@ Ejecutar `gather` pasando el `owner/repo` o el path local del repositorio (`.`) 
 ```bash
 pr-review gather <repo_or_path> <pr_number> --out /tmp/pr_context_<pr_number>.json
 ```
-Leer el JSON generado (y si el repositorio está en local, inspeccionar archivos completos si el diff no alcanza para validar contexto o dependencias).
+Agregar `--compact` cuando no necesites cuerpos completos de `docs/adr/` o reglas extensas (resume `governance_docs` y conserva metadatos + criterios de aceptación; si un ADR aplica al cambio, leelo puntualmente en local). Inspeccionar archivos completos en local si el diff no alcanza para validar dependencias.
 
 ### Paso 2: Verificar Tests y Linters
-1. Revisar el campo `checks` del contexto recolectado (`checks_passed = false` si algún check tiene `bucket` en `fail` o `cancel`).
-2. Si se está auditando un path local cuya rama coincide con el PR (o se puede revisar en local), ejecutar la suite de tests y linters del proyecto (`pytest`, `unittest`, `ruff`, etc.) para confirmar `tests_passed`.
+1. Revisar `checks` en el JSON recolectado (`checks_passed = false` si algún check tiene `bucket` en `fail` o `cancel`).
+2. Si el repo está en local en la rama del PR, ejecutar su suite de tests y linters (`pytest`, `unittest`, `ruff`, etc.) para confirmar `tests_passed`.
 
 ### Paso 3: Auditar con Rúbrica Staff Engineer
-Aplicar íntegramente la rúbrica en [`../../prompts/staff_reviewer.md`](../../prompts/staff_reviewer.md):
-- Cumplimiento 100% de Criterios de Aceptación de las Issues vinculadas.
-- Bugs lógicos, casos borde, condiciones de carrera y código muerto.
-- YAGNI, modularidad, DRY y respeto por ADRs vigentes (`docs/adr/`), `.agents/rules/` y `CONTRIBUTING.md`.
-- Coherencia y veracidad de documentación (`README*.md`, `docs/`, `readme.txt`) frente al código real — cero features fantasma ni ocultas.
-- Cobertura de tests y resultado de checks/linters.
+Aplicar íntegramente la rúbrica, reglas de severidad y esquema JSON de salida definidos en [`../../prompts/staff_reviewer.md`](../../prompts/staff_reviewer.md) (única fuente de verdad).
 
 ### Paso 4: Validar Guardrail y Publicar Review
 1. Escribir el JSON del veredicto siguiendo el esquema de `staff_reviewer.md` en `/tmp/pr_review_<pr_number>.json`.
