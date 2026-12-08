@@ -26,7 +26,7 @@ def _build_parser() -> argparse.ArgumentParser:
     gather_p.add_argument(
         "--compact",
         action="store_true",
-        help="Summarize governance_docs and trim verbose issue prose to reduce token payload.",
+        help="Summarize governance_docs, trim verbose issue prose, and summarize local diff to reduce token payload.",
     )
 
     pub_p = subparsers.add_parser("publish", help="Validate verdict guardrail and publish PR review.")
@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
             bundle = collect_pr_context(args.repo_or_path, args.pr_number)
             payload = json.dumps(
                 bundle.to_dict(compact=args.compact),
-                indent=None if args.compact else 2,
+                indent=2,
                 ensure_ascii=False,
             )
             if args.out:
