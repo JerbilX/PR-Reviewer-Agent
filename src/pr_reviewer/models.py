@@ -83,7 +83,79 @@ class ContextBundle:
             {**issue, "body": _compact_issue_body(issue.get("body", ""))}
             for issue in data["issues"]
         ]
+        if self.local_path:
+            data["diff"] = _summarize_diff(self.diff, self.changed_files, self.local_path)
         return data
+
+
+def _summarize_diff(diff: str, changed_files: list[str], local_path: str) -> str:
+    """Return a compact per-file diff summary when inspecting a local repository."""
+    file_stats: list[tuple[str, int, int, bool]] = []
+    current_path: str | None = None
+    added = 0
+    removed = 0
+    is_binary = False
+    in_hunk = False
+
+    def flush() -> None:
+        if current_path is not None:
+            file_stats.append((current_path, added, removed, is_binary))
+
+    for line in diff.splitlines():
+        if line.startswith("diff --git "):
+            flush()
+            in_hunk = False
+            added = 0
+            removed = 0
+            is_binary = False
+            if " b/" in line:
+                current_path = line.rsplit(" b/", 1)[1]
+            else:
+                current_path = line.removeprefix("diff --git ").strip()
+            continue
+
+        if current_path is None:
+            continue
+
+        if line.startswith("@@ "):
+            in_hunk = True
+            continue
+
+        if not in_hunk:
+            if line.startswith("+++ b/"):
+                current_path = line.removeprefix("+++ b/")
+            elif line.startswith("rename to "):
+                current_path = line.removeprefix("rename to ")
+            elif line.startswith("Binary files "):
+                is_binary = True
+            continue
+
+        if line.startswith("+"):
+            added += 1
+        elif line.startswith("-"):
+            removed += 1
+
+    flush()
+
+    header = (
+        f"[Diff omitted in --compact (local_path: {local_path}). "
+        "Inspect specific diffs or files directly in local_path.]"
+    )
+    if file_stats:
+        lines = [header, f"Files ({len(file_stats)}):"]
+        for path, add_count, del_count, binary in file_stats:
+            if binary:
+                lines.append(f"- {path} (binary)")
+            else:
+                lines.append(f"- {path} (+{add_count}/-{del_count})")
+        return "\n".join(lines)
+
+    if changed_files:
+        lines = [header, f"Files ({len(changed_files)}):"]
+        lines.extend(f"- {path}" for path in changed_files)
+        return "\n".join(lines)
+
+    return f"{header}\nFiles (0): none"
 
 
 def _summarize_governance_doc(content: str) -> str:
